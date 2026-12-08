@@ -21,3 +21,13 @@ export const company = {
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=409+Imam+Haron+Road+Lansdowne+Cape+Town',
   social: { facebook: '', linkedin: '', instagram: '' },
 } as const
+
+/**
+ * Contact and support forms send each enquiry to the Work Hub CRM as a new lead.
+ * The form key comes from Work Hub → CRM pipeline → Website forms → "Get form code" (the part after key=).
+ * It is not a secret: it only works for forms on this website's own domain.
+ */
+export const workHub = {
+  leadsUrl: 'https://workhub.nadeemariefdien374.workers.dev/api/leads',
+  formKey: '', // ← paste this website's form key here
+} as const
