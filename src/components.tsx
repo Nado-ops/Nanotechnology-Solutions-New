@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { company } from './config'
+import { company, workHub } from './config'
 import { solutions } from './data'
 
 export function Logo({ compact = false }: { compact?: boolean }) {
@@ -187,18 +187,55 @@ export function CTA({ title = `Planning a technology project anywhere in ${compa
   return <section className="cta" data-spotlight><div className="container cta__inner"><div><span>{company.serviceArea}</span><h2>{title}</h2><p>{text}</p></div><div className="button-row"><a className="button button--ghost-white" href={discussionHref}>{discussionLabel}</a><a className="button button--white" href="/contact?type=assessment">Request a Site Assessment</a><a className="button button--ghost-white" href="/contact">Contact Our Team</a></div></div></section>
 }
 
+/**
+ * Turn the form into what Work Hub's lead endpoint expects: name, email, phone, company, message
+ * (see Work Hub worker/leads.ts). The extra answers (service, budget…) go into the message so nothing is lost.
+ */
+function toLead(data: FormData, kind: 'contact' | 'support') {
+  const get = (k: string) => String(data.get(k) ?? '').trim()
+  const extras = [
+    [kind === 'support' ? 'Support type' : 'Service required', get('service')],
+    ['Preferred contact', get('contactMethod')],
+    ['Location', get('location')],
+    ['Budget', get('budget')],
+    ['Timeframe', get('timeframe')],
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)
+  return {
+    name: get('name'),
+    email: get('email'),
+    phone: get('phone'),
+    company: get('organisation'),
+    message: [`${kind === 'support' ? 'Support request' : 'Website enquiry'}`, ...extras, '', get('description')].join('\n'),
+    website: get('website'), // spam trap: real people leave this empty
+  }
+}
+
 export function LeadForm({ kind = 'contact' }: { kind?: 'contact' | 'support' }) {
   const [status, setStatus] = useState<'idle' | 'success'>('idle')
   const [sending, setSending] = useState(false)
-  function submit(e: FormEvent<HTMLFormElement>) {
+  const [error, setError] = useState<string | null>(null)
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (sending) return
     const form = e.currentTarget
     if (!form.checkValidity()) { form.reportValidity(); return }
-    setSending(true)
-    window.setTimeout(() => { setSending(false); setStatus('success'); form.reset() }, 700)
+    setSending(true); setError(null)
+    try {
+      const res = await fetch(`${workHub.leadsUrl}?key=${encodeURIComponent(workHub.formKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(toLead(new FormData(form), kind)),
+      })
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
+      if (!res.ok || !out.ok) throw new Error(out.error || 'Your message wasn’t sent.')
+      setStatus('success'); form.reset()
+    } catch (err) {
+      setError(`${err instanceof Error ? err.message : 'Your message wasn’t sent.'} You can also email ${company.email} or call ${company.phone}.`)
+    } finally {
+      setSending(false)
+    }
   }
-  if (status === 'success') return <div className="form-success" role="status"><span>✓</span><h3>Request prepared</h3><p>This demonstration form is ready to connect to your approved secure email or CRM endpoint. No information has been transmitted yet.</p><button className="text-button" onClick={() => setStatus('idle')}>Send another request</button></div>
+  if (status === 'success') return <div className="form-success" role="status"><span>✓</span><h3>Thank you, we’ve got your request</h3><p>Our team will be in touch soon.</p><button className="text-button" onClick={() => setStatus('idle')}>Send another request</button></div>
   return <form className="lead-form" onSubmit={submit}>
     <div className="honeypot" aria-hidden="true"><label>Leave blank<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <div className="field-grid"><label>Full name *<input name="name" required autoComplete="name" /></label><label>Company or organisation<input name="organisation" autoComplete="organization" /></label></div>
@@ -208,7 +245,8 @@ export function LeadForm({ kind = 'contact' }: { kind?: 'contact' | 'support' })
     <label>{kind === 'support' ? 'Describe the issue' : 'Project description'} *<textarea name="description" rows={5} required></textarea></label>
     {kind === 'contact' && <label>Required timeframe<select name="timeframe"><option>Exploring options</option><option>As soon as possible</option><option>Within one month</option><option>1–3 months</option><option>3+ months</option></select></label>}
     <label className="check"><input type="checkbox" required /> <span>I consent to {company.name} using these details to respond to my request. *</span></label>
-    <button className="button" type="submit" disabled={sending}>{sending ? 'Preparing…' : kind === 'support' ? 'Submit Support Request' : 'Send Enquiry'}</button>
-    <p className="form-note">Spam-protected demonstration. Connect an approved secure form endpoint before launch.</p>
+    {error && <p className="form-note" role="alert" style={{ color: "#b42318", fontSize: ".8rem" }}>{error}</p>}
+    <button className="button" type="submit" disabled={sending}>{sending ? 'Sending…' : kind === 'support' ? 'Submit Support Request' : 'Send Enquiry'}</button>
+    <p className="form-note">Spam-protected. Your details go only to the {company.name} team.</p>
   </form>
 }
