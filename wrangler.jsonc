@@ -1,0 +1,13 @@
+// Cloudflare hosting for nanotechnology6.co.za. "npm run build" makes the dist folder, "npx wrangler deploy" publishes it.
+// The custom domain is attached in the Cloudflare dashboard, not here.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "nanotechnology-solutions-new",
+  "compatibility_date": "2026-07-25",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    // Addresses like /book and /contact are pages inside the React app, so they all load index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
