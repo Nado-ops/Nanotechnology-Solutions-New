@@ -1,0 +1,21 @@
+# One-off: saves a copy of the version that was live before 28 Dec 2026 (Cloudflare version 0aba8c8d).
+name: Recover old live site
+on:
+  push:
+    branches: [feature/recover-old-live-site]
+permissions:
+  contents: write
+jobs:
+  recover:
+    if: ${{ !contains(github.event.head_commit.message, 'Saved copy') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node recovery/recover.mjs
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add recovery
+          git commit -m "Saved copy of the old live site"
+          git push
