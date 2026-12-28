@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import './App.css'
 import { company } from './config'
 import { solutions } from './data'
-import { CTA, Layout, LeadForm, PageHero, SectionHeading } from './components'
+import { CTA, Layout, BookingForm, LeadForm, PageHero, SectionHeading } from './components'
 
 const industries = [
   { title:'Schools', icon:'◇', summary:'Technology for primary, high and independent schools, designed around teaching, administration and safe access.', services:['School Wi-Fi','Computer laboratories','Microsoft 365 Education','Parent and learner portals','Managed printing','Technical support'] },
@@ -75,7 +75,7 @@ function InfrastructureFeature() {
   const items = ['Network planning and cabling','School and campus Wi-Fi','Point-to-point wireless links','Computer laboratories','Managed printing','Microsoft 365','Moodle and SIS platforms','CCTV and access control']
   return <section className="section infra-feature"><div className="infra-glow"></div><div className="container infra-grid">
     <div className="infra-photo"><img src="/assets/technology-environment.png" alt="Integrated network infrastructure supporting a computer laboratory" loading="lazy"/><div className="infra-status"><span></span><b>Environment connected</b><small>Infrastructure • Cloud • Security</small></div></div>
-    <div><SectionHeading light eyebrow="Infrastructure, integrated" title="We Build Complete Technology Environments" text="Every layer is planned to work together—from the physical network and wireless coverage to cloud platforms, security and ongoing support."/><div className="infra-list">{items.map(x=><div key={x}><span>✓</span>{x}</div>)}</div><div className="tech-labels">{['VLAN Segmentation','Managed Wi-Fi','Secure Access','Cloud Integration','Remote Monitoring'].map(x=><span key={x}>{x}</span>)}</div><a className="button button--white" href="/contact?type=assessment">Request a Site Assessment</a></div>
+    <div><SectionHeading light eyebrow="Infrastructure, integrated" title="We Build Complete Technology Environments" text="Every layer is planned to work together—from the physical network and wireless coverage to cloud platforms, security and ongoing support."/><div className="infra-list">{items.map(x=><div key={x}><span>✓</span>{x}</div>)}</div><div className="tech-labels">{['VLAN Segmentation','Managed Wi-Fi','Secure Access','Cloud Integration','Remote Monitoring'].map(x=><span key={x}>{x}</span>)}</div><a className="button button--white" href="/book">Book a Consultation</a></div>
   </div></section>
 }
 
@@ -241,7 +241,7 @@ function Home() {
   return <Layout>
     <section className="hero-home" data-spotlight>
       <div className="hero-grid-pattern"></div><div className="container hero-home__grid">
-        <div className="hero-copy"><p className="hero-trust"><span></span> Operating since 2016</p><p className="hero-service-area">◎ Nationwide Service Across {company.country}</p><h1>Technology That Keeps Your Organisation <em>Connected</em></h1><p>Nanotechnology IT Solutions designs, installs, secures and supports complete technology environments for schools, universities, colleges, QCTO-accredited providers, skills-development institutions, organisations and growing businesses across {company.country}.</p><div className="button-row"><a className="button button--hero" href="/contact?type=assessment">Request a Site Assessment <span>↗</span></a><a className="button button--outline" href="#services">Explore Our Solutions</a><a className="button button--text" href="/support">Get Technical Support</a></div></div>
+        <div className="hero-copy"><p className="hero-trust"><span></span> Operating since 2016</p><p className="hero-service-area">◎ Nationwide Service Across {company.country}</p><h1>Technology That Keeps Your Organisation <em>Connected</em></h1><p>Nanotechnology IT Solutions designs, installs, secures and supports complete technology environments for schools, universities, colleges, QCTO-accredited providers, skills-development institutions, organisations and growing businesses across {company.country}.</p><div className="button-row"><a className="button button--hero" href="/book">Book a Consultation <span>↗</span></a><a className="button button--outline" href="#services">Explore Our Solutions</a><a className="button button--text" href="/support">Get Technical Support</a></div></div>
         <HeroVisual />
       </div>
       <ReactiveTrustStrip />
@@ -305,6 +305,43 @@ function Support() { return <Layout><PageHero eyebrow="Technical Support" title=
 
 function Contact() { const serviceOptions=[`Remote support nationwide`,`Microsoft 365 and cloud services nationwide`,`Website, software and branding services nationwide`,`Project-based networking and infrastructure installations`,`School and campus technology deployments`,`Onsite visits arranged according to project scope and location`]; return <Layout><PageHero eyebrow="Contact" title="Tell Us What Your Organisation Needs Next" text={`Request a quote, arrange a project assessment or discuss your technology requirements anywhere in ${company.country}.`}/><section className="section"><div className="container contact-grid"><div><SectionHeading eyebrow="Contact details" title="Let’s Start with Your Priorities"/><div className="contact-cards"><a href={company.phoneHref}><span>☎</span><small>Call us</small><b>{company.phone}</b></a><a href={company.whatsappUrl} target="_blank" rel="noreferrer"><span>◉</span><small>WhatsApp</small><b>{company.phone}</b></a><a href={`mailto:${company.email}`}><span>✉</span><small>Email</small><b>{company.email}</b></a><a href={company.mapsUrl} target="_blank" rel="noreferrer"><span>⌖</span><small>Head Office</small><b>{company.address}</b></a></div><div className="map-placeholder"><span>⌖</span><div><b>Head Office: {company.headOfficeCity}</b><small>Service Area: {company.serviceArea}</small></div><a href={company.mapsUrl} target="_blank" rel="noreferrer">Open map ↗</a></div></div><LeadForm/></div></section><section className="section section--soft where-we-work"><div className="container"><SectionHeading eyebrow={company.serviceArea} title="Where We Work" text={`Our head office is based in ${company.headOfficeCity}, and we support clients across ${company.country} through remote services, project-based deployments, onsite installations and ongoing support agreements.`}/><div className="service-area-options">{serviceOptions.map((option,i)=><div key={option}><span>{String(i+1).padStart(2,'0')}</span><b>{option}</b></div>)}</div></div></section><CTA/></Layout> }
 
+const bookingSteps = [
+  ['Tell us when', 'Pick a day and a morning or afternoon that suits you.'],
+  ['We confirm the time', 'Our team contacts you to agree the exact time.'],
+  ['We talk it through', 'Bring your questions. We’ll discuss what you have, what you need and the next steps.'],
+]
+
+function Book() {
+  return (
+    <Layout>
+      <PageHero
+        eyebrow="Book a consultation"
+        title="Let’s Talk About Your Technology"
+        text={`Meet online, by phone or at your premises. We work with organisations across ${company.country}.`}
+      />
+      <section className="section">
+        <div className="container contact-grid">
+          <div>
+            <SectionHeading eyebrow="How it works" title="Three Simple Steps" />
+            <div className="support-options">
+              {bookingSteps.map(([title, text], i) => (
+                <div key={title}><span>{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></div>
+              ))}
+            </div>
+            <div className="contact-panel">
+              <small>Office hours</small>
+              <b>{company.hours}</b>
+              <a href={company.phoneHref}>{company.phone}</a>
+              <a href={company.whatsappUrl} target="_blank" rel="noreferrer">WhatsApp us</a>
+            </div>
+          </div>
+          <BookingForm />
+        </div>
+      </section>
+    </Layout>
+  )
+}
+
 function ClientPortal() { return <Layout><PageHero eyebrow="Client Portal" title="Secure Access for Authorised Customers" text="A future access point for approved support, billing, project and platform systems—without exposing private system addresses."/><section className="section"><div className="container portal-grid">{['Support Systems','Invoicing Systems','SIS Platforms','LMS Platforms','Project Dashboards','Documentation'].map(x=><article key={x}><span>↗</span><h2>{x}</h2><p>Authorised link to be configured securely.</p><button disabled>Access not yet configured</button></article>)}</div></section><CTA title="Need Help Accessing a Client System?"/></Layout> }
 
 function Legal({type}:{type:'privacy'|'terms'}){return <Layout><PageHero eyebrow={type==='privacy'?'Privacy':'Terms'} title={type==='privacy'?'Privacy Policy':'Terms & Conditions'} text="Launch-ready policy placeholder requiring final legal review and approval."/><section className="section"><div className="container legal"><p className="verified-note">This content must be reviewed and approved before production launch.</p><h2>{type==='privacy'?'Information handling':'Website use'}</h2><p>{type==='privacy'?'Contact information submitted through this website will be used only to respond to enquiries and provide requested services. The production form must connect to an approved secure endpoint with an appropriate retention policy.':'Information on this website is provided for general service enquiries. Formal scopes, pricing, timelines and service commitments are established through approved quotations or agreements.'}</p><h2>Contact</h2><p>Questions may be sent to <a href={`mailto:${company.email}`}>{company.email}</a>.</p></div></section></Layout>}
@@ -321,6 +358,7 @@ function App() {
   if(path==='/about') return <About/>
   if(path==='/support') return <Support/>
   if(path==='/contact') return <Contact/>
+  if(path==='/book') return <Book/>
   if(path==='/client-portal') return <ClientPortal/>
   if(path==='/privacy') return <Legal type="privacy"/>
   if(path==='/terms') return <Legal type="terms"/>
