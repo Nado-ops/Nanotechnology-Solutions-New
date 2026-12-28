@@ -550,3 +550,14 @@
   .tech3d-ring,.tech3d-halo,.tech3d-core,.tech3d-dot{animation:none!important}
   .tech3d-stage{transition:none}
 }
+
+/* Booking page: the fee stands out above the three steps */
+.consultation-fee {
+  margin: 0 0 18px;
+}
+.consultation-fee b {
+  font: 800 1.6rem 'Manrope';
+}
+.consultation-fee p {
+  font-size: 0.9rem;
+}

@@ -22,6 +22,12 @@ export const company = {
   social: { facebook: '', linkedin: '', instagram: '' },
 } as const
 
+/** What a consultation costs. Shown on the booking page before people fill in the form. */
+export const consultation = {
+  fee: 'R750',
+  length: 'one hour',
+} as const
+
 /**
  * Contact and support forms send each enquiry to the Work Hub CRM as a new lead.
  * The form key comes from Work Hub → CRM pipeline → Website forms → "Get form code" (the part after key=).
