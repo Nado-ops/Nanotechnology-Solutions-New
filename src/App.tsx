@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import './App.css'
-import { company } from './config'
+import { company, consultation } from './config'
 import { solutions } from './data'
 import { CTA, Layout, BookingForm, LeadForm, PageHero, SectionHeading } from './components'
 
@@ -323,6 +323,11 @@ function Book() {
         <div className="container contact-grid">
           <div>
             <SectionHeading eyebrow="How it works" title="Three Simple Steps" />
+            <div className="contact-panel consultation-fee">
+              <small>Consultation fee</small>
+              <b>{consultation.fee} for {consultation.length}</b>
+              <p>If you go ahead with the project, we take the {consultation.fee} off your quote.</p>
+            </div>
             <div className="support-options">
               {bookingSteps.map(([title, text], i) => (
                 <div key={title}><span>{i + 1}</span><div><h3>{title}</h3><p>{text}</p></div></div>

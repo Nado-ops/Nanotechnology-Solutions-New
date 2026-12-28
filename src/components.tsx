@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { company, workHub } from './config'
+import { company, consultation, workHub } from './config'
 import { solutions } from './data'
 
 export function Logo({ compact = false }: { compact?: boolean }) {
@@ -379,6 +379,9 @@ export function BookingForm() {
       <label>Anything we should know beforehand?<textarea name="description" rows={4}></textarea></label>
       <label className="check">
         <input type="checkbox" required /> <span>I consent to {company.name} using these details to respond to my request. *</span>
+      </label>
+      <label className="check">
+        <input type="checkbox" required /> <span>I understand that a consultation costs {consultation.fee} for {consultation.length}. *</span>
       </label>
       {error && <p className="form-note" role="alert" style={{ color: '#b42318', fontSize: '.8rem' }}>{error}</p>}
       <button className="button" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Request Consultation'}</button>
