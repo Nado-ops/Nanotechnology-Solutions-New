@@ -1,0 +1,43 @@
+# Publishes nanotechnology6.co.za every time something is merged to main.
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Settings > Secrets and variables > Actions).
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-website
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # The live site can then tell us which version it is running.
+      - name: Stamp the version
+        run: echo "$GITHUB_SHA" > dist/version.txt
+
+      - name: Publish to Cloudflare
+        run: npx --yes wrangler@4.168.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: c78e84db30f0a8df1585a168f57538ca
+
+      - name: Check that the new version is really live
+        run: node scripts/check-live.mjs "$GITHUB_SHA"
